@@ -1,0 +1,52 @@
+# CI: lint + typed unit tests on a slim install (no torch/mlflow needed for
+# the logic layer), then a Docker smoke boot of the serving image.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install (test-slice only; heavy deps are exercised locally)
+        run: |
+          python -m pip install -U pip
+          pip install pandas numpy scikit-learn fastapi "uvicorn[standard]" \
+            pydantic pydantic-settings sqlalchemy httpx pytest pytest-cov ruff mypy
+          pip install --no-deps -e .
+      - name: Lint
+        run: ruff check src tests
+      - name: Type-check
+        run: mypy src
+      - name: Unit tests
+        run: pytest tests -m "not slow" --cov=creditrisk --cov-report=term-missing
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build serving image
+        run: docker build -t credit-risk-api:ci .
+      - name: Boot container (heuristic scorer fallback)
+        run: |
+          docker run -d --name api -p 8000:8000 credit-risk-api:ci
+          for i in $(seq 1 30); do
+            sleep 2
+            if curl -fsS http://localhost:8000/health; then ok=1; break; fi
+          done
+          [ "$ok" = "1" ] || { docker logs api; exit 1; }
+      - name: Predict contract
+        run: |
+          curl -fsS -X POST http://localhost:8000/predict \
+            -H 'content-type: application/json' \
+            -d '{"annual_income":80000,"dtiratio":18,"loan_amount":15000,"term_months":36,"credit_history_years":6,"revolving_line_util":0.4,"num_inquiries_6m":2,"age_band":"30_55","gender":"F"}' \
+            | grep -q pd_default

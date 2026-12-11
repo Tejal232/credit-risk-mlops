@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Environment / secrets
+.env
+.aws-config
+
+# Data: raw/processed are DVC-tracked by pointer, never by git.
+data/raw/
+data/processed/
+.dvc/tmp/
+.dvc/cache/
+
+# Local artifacts and deploy control plane (audit trail stays local in repo demo;
+# promote copies to MLflow artifacts).
+artifacts/
+logs/
+deploy/state.json
+deploy/nginx/weights.json.tmp
+credit_features.db
+mlruns/
+mlflow.db
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

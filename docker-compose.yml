@@ -1,0 +1,74 @@
+# Full local stack, $0: feature store, tracking server, two scorer pools,
+# nginx canary router, one-shot drift job. Nothing here runs on AWS.
+#   docker compose up -d        -> stack
+#   curl localhost:8080/health  -> nginx -> prod/canary pools
+services:
+  feature-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: credit
+      POSTGRES_PASSWORD: credit    # local-only credential, never reuse
+      POSTGRES_DB: credit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U credit -d credit"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflowdata:/mlflow
+    ports:
+      - "5000:5000"
+
+  api-prod:
+    build: .
+    environment:
+      CREDITRISK_MODEL_ALIAS: production
+      CREDITRISK_CUTOFF: "0.28"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    restart: unless-stopped
+
+  api-canary:
+    build: .
+    environment:
+      CREDITRISK_MODEL_ALIAS: canary
+      CREDITRISK_CUTOFF: "0.28"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/nginx/weights.json:/etc/nginx/weights.json:ro
+    depends_on:
+      - api-prod
+      - api-canary
+
+  drift:
+    # one-shot: docker compose run --rm drift python -m creditrisk.drift --replay demo
+    build: .
+    profiles: ["tools"]
+    command: python -m creditrisk.drift --replay demo
+    volumes:
+      - ./logs:/app/logs
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - mlflow
+
+volumes:
+  pgdata:
+  mlflowdata:

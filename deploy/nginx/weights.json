@@ -1,0 +1,6 @@
+{
+  "prod": 100,
+  "canary": 0,
+  "updated_at": 0,
+  "_comment": "Control-plane source of truth. Rendered into nginx.conf split_clients by canary.ramp / rollback. Committed default = 100% production."
+}
