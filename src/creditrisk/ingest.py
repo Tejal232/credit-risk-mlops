@@ -12,9 +12,9 @@ What to implement in week 1:
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Iterable
 
 import pandas as pd
 

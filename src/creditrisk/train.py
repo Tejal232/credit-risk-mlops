@@ -46,8 +46,8 @@ class TrainArtifacts:
 
 
 def build_metrics_payload(
-    y_true: "Any",
-    y_score: "Any",
+    y_true: Any,
+    y_score: Any,
     feature_psi: dict[str, float] | None = None,
     slice_approval_rates: dict[str, float] | None = None,
 ) -> dict[str, float]:
@@ -92,7 +92,7 @@ def expected_calibration_error(y_true: Any, y_prob: Any, n_bins: int = 15) -> fl
     p = np.asarray(y_prob, dtype=float)
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     total, err = 0.0, 0.0
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in zip(edges[:-1], edges[1:], strict=False):
         mask = (p >= lo) & (p < hi if hi < 1.0 else p <= hi)
         n = int(mask.sum())
         if n:

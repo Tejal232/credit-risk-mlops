@@ -8,7 +8,7 @@ from creditrisk.train import GATE_METRICS, TrainArtifacts, build_metrics_payload
 def test_missing_gate_metrics_block_registration() -> None:
     art = TrainArtifacts(model=None, metrics={"auc_roc": 0.8}, feature_names=[])
     assert set(art.validate()) == set(GATE_METRICS) - {"auc_roc"}
-    full = {m: 0.01 for m in GATE_METRICS}
+    full = dict.fromkeys(GATE_METRICS, 0.01)
     assert TrainArtifacts(model=None, metrics=full).validate() == []
 
 

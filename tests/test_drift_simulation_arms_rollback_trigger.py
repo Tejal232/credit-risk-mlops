@@ -2,8 +2,9 @@
 import json
 from pathlib import Path
 
-from creditrisk.drift import check_window, simulate_drift_event
 import numpy as np
+
+from creditrisk.drift import check_window, simulate_drift_event
 
 
 def test_simulation_produces_critical_feature_and_arms_trigger(tmp_path, monkeypatch) -> None:

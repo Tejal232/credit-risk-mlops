@@ -15,6 +15,7 @@ What to implement (week 3):
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import os
@@ -75,12 +76,11 @@ def _load_scorer() -> tuple[Scorer, str]:
     alias = os.getenv("CREDITRISK_MODEL_ALIAS", "production")
     uri = os.getenv("CREDITRISK_MODEL_URI")
     if uri:
-        try:  # week-3 path: mlflow.pyfunc.load_model(uri); keep import lazy
-            from mlflow.pyfunc import load_model  # noqa: F401
+        with contextlib.suppress(ImportError):
+            # week-3 path: mlflow.pyfunc.load_model(uri); keep import lazy
+            from mlflow.pyfunc import load_model  # noqa: F401, PLC0415
 
             # Implement: wrap loaded pyfunc in a Scorer adapter.
-        except ImportError:
-            pass
     return HeuristicScorer(), alias
 
 

@@ -78,8 +78,10 @@ def check_gates(
         ("auc_roc", get("auc_roc"), lambda v: v >= thresholds.min_auc_roc, f">= {thresholds.min_auc_roc}"),
         ("auc_pr", get("auc_pr"), lambda v: v >= thresholds.min_auc_pr, f">= {thresholds.min_auc_pr}"),
         ("ece", get("ece"), lambda v: v <= thresholds.max_ece, f"<= {thresholds.max_ece}"),
-        ("psi_max_feature", get("psi_max_feature"), lambda v: v < thresholds.max_psi_feature, f"< {thresholds.max_psi_feature}"),
-        ("parity_ratio", get("parity_ratio"), lambda v: v >= thresholds.min_parity_ratio, f">= {thresholds.min_parity_ratio}"),
+        ("psi_max_feature", get("psi_max_feature"),
+         lambda v: v < thresholds.max_psi_feature, f"< {thresholds.max_psi_feature}"),
+        ("parity_ratio", get("parity_ratio"),
+         lambda v: v >= thresholds.min_parity_ratio, f">= {thresholds.min_parity_ratio}"),
     ]
     for name, value, ok, bound in checks:
         if value is None:

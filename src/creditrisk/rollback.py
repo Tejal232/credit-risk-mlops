@@ -43,7 +43,7 @@ class DeployState:
         return d
 
     @classmethod
-    def from_dict(cls, raw: dict) -> "DeployState":
+    def from_dict(cls, raw: dict) -> DeployState:
         hist = [StageRecord(**r) for r in raw.get("history", [])]
         return cls(
             production_version=raw.get("production_version"),

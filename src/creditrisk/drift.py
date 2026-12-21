@@ -16,9 +16,9 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 
@@ -172,7 +172,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--replay", choices=["demo"], required=True)
-    args = ap.parse_args()
+    ap.parse_args()
     result = simulate_drift_event()
     print(json.dumps({k: round(v, 4) for k, v in result.items()}, indent=2))
     armed = Path("artifacts/state/rollback_trigger.json")
