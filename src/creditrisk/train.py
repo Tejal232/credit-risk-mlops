@@ -77,8 +77,19 @@ def build_metrics_payload(
 
 
 def _min_max_ratio(rates: dict[str, float]) -> float:
-    vals = [r for r in rates.values() if r > 0]
-    return min(vals) / max(vals) if vals else float("nan")
+    """Approval-rate parity: min slice rate over max slice rate (four-fifths).
+
+    A rate of exactly 0 is the most informative value a slice can carry — that
+    group was denied every application — so it is the numerator, not something
+    to filter out. Only unmeasurable input (an empty slice map, a NaN rate, or
+    no approvals anywhere) yields NaN, which `check_gates` counts as a gate
+    failure rather than silently dropping the group from the comparison.
+    """
+    vals = [float(r) for r in rates.values()]
+    if not vals or any(v != v for v in vals):
+        return float("nan")
+    top = max(vals)
+    return min(vals) / top if top > 0 else float("nan")
 
 
 def expected_calibration_error(y_true: Any, y_prob: Any, n_bins: int = 15) -> float:
